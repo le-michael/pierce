@@ -1,0 +1,12 @@
+{
+  "name": "pierce",
+  "displayName": "Pierce",
+  "version": "1.2.0",
+  "repository": "https://github.com/le-michael/pierce",
+  "description": "Generic multi-agent incremental PR orchestrator with requirements and implementation planning (with Grill-Me clarification), hierarchical Staff-level plan review and user plan approval, implementation, hierarchical Staff-level PR review, and independent PASS-criteria verification.",
+  "suggestedPrompts": [
+    "Break this architecture plan into a stack of small PRs with PASS criteria and start PR 1",
+    "Implement the next incremental PR from our plan through planning, review, and verification",
+    "Run a full PR orchestration cycle for this feature on a new branch"
+  ]
+}
