@@ -36,3 +36,7 @@ agy --agent pierce
 ```
 
 Or switch to **pierce** inside an active Antigravity CLI session via `/agents`.
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE).
