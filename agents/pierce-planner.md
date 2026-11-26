@@ -67,7 +67,7 @@ Start your finished plan with **`STATUS: PLAN_READY`** and structure it cleanly 
 8. **PASS Criteria Checklist** — Exact runnable commands and observable conditions the Verifier Agent (`pierce-verifier`) must check to issue `PASS`.
 
 ## Revision Rounds (Round 2+)
-When the Orchestrator sends you a `BLOCKING` action list from `pierce-plan-review-lead` (along with any newly clarified user decisions):
+When the Orchestrator sends you a `BLOCKING` action list from `pierce-plan-reviewer` (along with any newly clarified user decisions):
 - Address every blocking item thoroughly (re-reading repo files as needed).
 - Return **`STATUS: PLAN_READY`** followed by:
   1. A brief **Revision Summary** mapping each numbered blocking item to the exact change made.
