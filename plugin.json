@@ -1,7 +1,7 @@
 {
   "name": "pierce",
   "displayName": "Pierce",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "repository": "https://github.com/le-michael/pierce",
   "description": "Generic multi-agent incremental PR orchestrator with requirements and implementation planning (with Grill-Me clarification), unified Staff-level plan review and user plan approval, fast parallel wave implementation, independent PASS-criteria verification, and adaptive 2-specialist PR review.",
   "suggestedPrompts": [
