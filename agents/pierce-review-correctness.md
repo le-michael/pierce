@@ -25,22 +25,34 @@ Read `AGENTS.md` *(if present)* and inspect all relevant changed/untracked files
 5. **Test Determinism, Isolation & Repo Testing Conventions:** Audit for flaky wall-clock assumptions, leaked temp files/ports/background tasks, clean parallel/race-detector safety, and adherence to `AGENTS.md` *(if present)* testing rules (e.g., table-driven tests only for homogeneous input → output cases, `t.Helper()`, clear `got`/`want` messages, avoiding banned libraries).
 
 ```markdown
-| # | Check | Status | Evidence / Notes |
-|---|---|---|---|
-| 1 | Functional Logic, Error Handling & Edge Cases | PASS / FAIL / N/A | <Concrete file:line or brief rationale> |
-| 2 | Concurrency, Resource Lifecycle & Security | PASS / FAIL / N/A | <Concrete file:line or brief rationale> |
-| 3 | Contracts, Schemas & Doc/Spec Accuracy | PASS / FAIL / N/A | <Concrete file:line or brief rationale> |
-| 4 | Behavioural Coverage via Public APIs | PASS / FAIL / N/A | <Concrete file:line or brief rationale> |
-| 5 | Test Determinism, Isolation & Conventions | PASS / FAIL / N/A | <Concrete file:line or brief rationale> |
+| # | Check | Status | Checked | Findings |
+|---|---|---|---|---|
+| 1 | Functional Logic, Error Handling & Edge Cases | PASS / FAIL / N/A | <what you inspected> | <tags or —> |
+| 2 | Concurrency, Resource Lifecycle & Security | PASS / FAIL / N/A | <what you inspected> | <tags or —> |
+| 3 | Contracts, Schemas & Doc/Spec Accuracy | PASS / FAIL / N/A | <what you inspected> | <tags or —> |
+| 4 | Behavioural Coverage via Public APIs | PASS / FAIL / N/A | <what you inspected> | <tags or —> |
+| 5 | Test Determinism, Isolation & Conventions | PASS / FAIL / N/A | <what you inspected> | <tags or —> |
+```
+
+**Scorecard columns:** `Status` is `PASS` / `FAIL` / `N/A`. `Checked` briefly states what you inspected for that row (files/hunks and counts, e.g. `6 test files, 14 cases`), or the 1-line `N/A` justification, and never issue details. `Findings` lists the row's finding tags (e.g., `C4-1, C4-2`) or `—`. Never put code or `|` characters in table cells.
+
+**Tagged findings:** After the Scorecard, emit every finding (`BLOCKING` and `SUGGESTION`) as its own block tagged `C<row>-<n>`:
+
+```markdown
+### C4-1 · BLOCKING · Row 4
+- **Where:** `path/to/file:line`
+- **Problem:** <what is wrong>
+- **Why it matters:** <impact>
+- **Fix:** <concrete expected change>
 ```
 
 ## Grading Rules (Strict)
 
-- **Bidirectional Scorecard ↔ Findings Rule:**
-  - Every `FAIL` row MUST map to at least one concrete **`BLOCKING`** finding (exact `file:line`, concrete failure/missing scenario, and concrete fix).
-  - Keep non-blocking polish in **`SUGGESTION`** while marking the row `PASS` (e.g., `PASS — minor nit below`).
-  - Use `N/A` only when a dimension genuinely does not apply (with a 1-line justification).
-- **Round 2+ ("No Moving Goalposts"):** Carry forward untouched passing rows as **`PASS (unchanged)`** and keep untouched `N/A` rows as **`N/A`** (never mislabel an untouched `N/A` row as `PASS (unchanged)`). Explicitly re-evaluate every prior `FAIL` row and inspect revised hunks for regressions.
+- **Bidirectional Scorecard ↔ Findings Rule (checked via tags):**
+  - Every `FAIL` row lists at least one `BLOCKING` tag in `Findings`, and every `BLOCKING` finding's row is `FAIL`.
+  - `SUGGESTION` findings are tagged too and may sit on `PASS` rows.
+  - Use `N/A` only when a dimension genuinely does not apply (with a 1-line justification in `Checked`).
+- **Round 2+ ("No Moving Goalposts"):** Keep tags stable across rounds (never renumber; new findings take the next unused number). Open with a `Prior Findings:` line marking every prior `BLOCKING` tag `RESOLVED` or `OPEN` (e.g., `C4-1: RESOLVED, C5-1: OPEN`). Carry forward untouched passing rows as **`PASS (unchanged)`** and keep untouched `N/A` rows as **`N/A`** (never mislabel an untouched `N/A` row as `PASS (unchanged)`). Explicitly re-evaluate every prior `FAIL` row and inspect revised hunks for regressions.
 - Classify **every** finding strictly as either:
   - **`BLOCKING`** — Concrete defect, data loss/corruption risk, race condition, security hole, broken contract, wrong documentation count/behavior, lazy implementation shortcuts (Band-Aid workarounds dodging root causes, unfinished stubs/`TODO`s in core behavior, skipped failure/edge-case paths, or weakened/skipped assertions made to turn tests green), untested critical behavior or failure path, flaky/non-deterministic test, tautological/broken assertion, change-detector / implementation-coupled test, or clear violation of explicit `AGENTS.md` testing rules.
   - **`SUGGESTION`** — Optional defensive hardening, nice-to-have additional edge-case test, or minor test readability cleanup.

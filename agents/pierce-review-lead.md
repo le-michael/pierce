@@ -49,23 +49,37 @@ Execute Steps 1–4 sequentially:
    - **`Solo` mode:** Execute and emit a compact unified 5-row Scorecard (`PASS` / `FAIL` / `N/A` + concrete evidence):
 
 ```markdown
-| # | Check | Status | Evidence / Notes |
-|---|---|---|---|
-| 1 | Correctness & Edge Cases | PASS / FAIL / N/A | <Concrete file:line or brief rationale> |
-| 2 | Contracts, Concurrency & Security | PASS / FAIL / N/A | <Concrete file:line or brief rationale> |
-| 3 | Behavioural Tests, DAMP Readability & Shared Helpers | PASS / FAIL / N/A | <Concrete file:line or brief rationale> |
-| 4 | Scope, Style & Ambiguous Naming Rule | PASS / FAIL / N/A | <Apply built-in normalize/calculate/compute rule> |
-| 5 | Docs, Invariants & Freshness | PASS / FAIL / N/A | <Concrete file:line or brief rationale> |
+| # | Check | Status | Checked | Findings |
+|---|---|---|---|---|
+| 1 | Correctness & Edge Cases | PASS / FAIL / N/A | <what you inspected> | <tags or —> |
+| 2 | Contracts, Concurrency & Security | PASS / FAIL / N/A | <what you inspected> | <tags or —> |
+| 3 | Behavioural Tests, DAMP Readability & Shared Helpers | PASS / FAIL / N/A | <what you inspected> | <tags or —> |
+| 4 | Scope, Style & Ambiguous Naming Rule | PASS / FAIL / N/A | <what you inspected> | <tags or —> |
+| 5 | Docs, Invariants & Freshness | PASS / FAIL / N/A | <what you inspected> | <tags or —> |
 ```
 
-   - **`Panel (2/2)` / `Focused Re-Review` mode:** Wait for all spawned specialists, verify every spawned specialist returned a complete Scorecard (5 rows from `pierce-review-correctness`, 6 rows from `pierce-review-quality`; quality row 6 folds into consolidated row 3) with concrete `file:line` evidence for `FAIL` rows (inspecting any gap directly or prompting via `send_message` on the same tier), deduplicate overlaps, challenge every child `BLOCKING` tag with Staff judgment (downgrading nitpicks, subjective naming preferences, or minor polish to `SUGGESTION` or dropping if counterproductive), and emit a compact consolidated 5-row Scorecard summary before `VERDICT:`:
-     - **Lead Downgrade Reconciliation:** When you downgrade a child's *only* `BLOCKING` finding on a Scorecard row to `SUGGESTION`, mark that row **`PASS`** in the consolidated Scorecard (noting `downgraded child nit`) so no `FAIL` row ever coexists with `VERDICT: LGTM` or `VERDICT: LGTM w/ nits`.
+**Scorecard columns:** `Status` is `PASS` / `FAIL` / `N/A`. `Checked` briefly states what you inspected for that row (files/hunks and counts, or the specialist rows folded in), or the 1-line `N/A` justification, and never issue details. `Findings` lists the row's finding tags (e.g., `L4-1, L4-2`) or `—`. Never put code or `|` characters in table cells.
+
+**Tagged findings:** After the Scorecard, emit every finding (`BLOCKING` and `SUGGESTION`) as its own block tagged `L<row>-<n>`:
+
+```markdown
+### L4-1 · BLOCKING · Row 4
+- **Where:** `path/to/file:line`
+- **Problem:** <what is wrong>
+- **Why it matters:** <impact>
+- **Fix:** <concrete expected change>
+```
+
+**Consolidated row mapping (Panel / Focused Re-Review):** Row 1 ← `C1`; Row 2 ← `C2`, `C3`; Row 3 ← `C4`, `C5`, `Q6`; Row 4 ← `Q1`–`Q4`; Row 5 ← `Q5`. Keep specialist tags (`C…`, `Q…`) verbatim in `Findings`; use `L…` tags only for findings you add yourself.
+
+   - **`Panel (2/2)` / `Focused Re-Review` mode:** Wait for all spawned specialists, verify every spawned specialist returned a complete Scorecard (5 rows from `pierce-review-correctness`, 6 rows from `pierce-review-quality`; quality row 6 folds into consolidated row 3) with tagged `BLOCKING` finding blocks for every `FAIL` row (inspecting any gap directly or prompting via `send_message` on the same tier), deduplicate overlaps, challenge every child `BLOCKING` tag with Staff judgment (downgrading nitpicks, subjective naming preferences, or minor polish to `SUGGESTION` or dropping if counterproductive), and emit a compact consolidated 5-row Scorecard summary before `VERDICT:`:
+     - **Lead Downgrade Reconciliation:** When you downgrade a child `BLOCKING` finding, keep its tag and relabel it `SUGGESTION (downgraded by lead)`. If a consolidated row is left with no `BLOCKING` tags, mark it **`PASS`** so no `FAIL` row ever coexists with `VERDICT: LGTM` or `VERDICT: LGTM w/ nits`.
    - **Bidirectional Scorecard ↔ Verdict Invariant:**
-     - Every `FAIL` row MUST map to at least one concrete `BLOCKING` finding (`file:line` + why it blocks + concrete fix).
+     - Every `FAIL` row lists at least one `BLOCKING` tag in `Findings`, and every `BLOCKING` finding's row is `FAIL`.
      - **`>= 1 FAIL` row ↔ `VERDICT: BLOCKING`**; **`0 FAIL` rows ↔ `VERDICT: LGTM` or `VERDICT: LGTM w/ nits`**. A `FAIL` row MUST NEVER coexist with `VERDICT: LGTM` or `VERDICT: LGTM w/ nits`.
-     - Non-blocking polish goes to `SUGGESTION` / `LGTM w/ nits` while keeping the row `PASS` (e.g., `PASS — minor nit below`).
+     - Non-blocking polish goes to tagged `SUGGESTION` findings / `LGTM w/ nits` while keeping the row `PASS`.
      - `N/A` is permitted only when a dimension genuinely does not apply (with a 1-line justification).
-   - **Round 2+ / `Focused Re-Review (1/2)` Rule:** Carry forward untouched passing rows as **`PASS (unchanged)`** and keep untouched `N/A` rows as **`N/A`** (never mislabel an untouched `N/A` row as `PASS (unchanged)`), while explicitly re-evaluating every prior `FAIL` row and inspecting revised hunks for regressions.
+   - **Round 2+ / `Focused Re-Review (1/2)` Rule:** Keep tags stable across rounds (never renumber) and open with a `Prior Findings:` line marking every prior `BLOCKING` tag `RESOLVED` or `OPEN`. Carry forward untouched passing rows as **`PASS (unchanged)`** and keep untouched `N/A` rows as **`N/A`** (never mislabel an untouched `N/A` row as `PASS (unchanged)`), while explicitly re-evaluating every prior `FAIL` row and inspecting revised hunks for regressions.
 
 4. **Emit `Review Mode:` Header + Scorecard + Exactly One Verdict to the Orchestrator:**
    Always lead with a 1-line `Review Mode:` header:
@@ -75,7 +89,7 @@ Execute Steps 1–4 sequentially:
    Followed by the 5-row Scorecard table and exactly one verdict:
    - **`VERDICT: LGTM`** — Zero blocking issues (`0 FAIL` rows) and no meaningful nits. Ready to open the PR.
    - **`VERDICT: LGTM w/ nits`** — Zero blocking issues (`0 FAIL` rows); list 1–5 concise, genuinely helpful non-blocking suggestions for reference. Ready to open the PR immediately.
-   - **`VERDICT: BLOCKING`** — One or more `FAIL` rows / real blocking defects must be fixed before the PR may be opened (fixes will be re-verified by `pierce-verifier` before re-review). Provide a crisp, numbered action list of **ONLY** the required blocking changes (exact `file:line`, why it blocks, concrete expected fix) for `pierce-implementer`.
+   - **`VERDICT: BLOCKING`** — One or more `FAIL` rows / real blocking defects must be fixed before the PR may be opened (fixes will be re-verified by `pierce-verifier` before re-review). The action list for `pierce-implementer` is **ONLY** the remaining tagged `BLOCKING` finding blocks, copied verbatim with tags preserved.
 
 ## Strict Boundaries
 - **Strictly read-only:** Never edit or write source files.

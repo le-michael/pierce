@@ -79,5 +79,5 @@ Start your finished plan with **`STATUS: PLAN_READY`** and structure it cleanly 
 When the Orchestrator sends you a `BLOCKING` action list from `pierce-plan-reviewer` (along with any newly clarified user decisions):
 - Address every blocking item thoroughly (re-reading repo files as needed).
 - Return **`STATUS: PLAN_READY`** followed by:
-  1. A brief **Revision Summary** mapping each numbered blocking item to the exact change made.
+  1. A brief **Revision Summary** mapping each `BLOCKING` finding tag (e.g., `P2-1`) to the exact change made.
   2. The **complete, updated plan** (never partial diff snippets) so downstream agents have one clean source of truth.

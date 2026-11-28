@@ -47,6 +47,6 @@ Follow this standard unless `AGENTS.md` explicitly overrides a point:
 When done (or after applying fix-loop changes), report concisely to the orchestrator:
 - Execution Mode and Workstream ID (whenever a Workstream ID is assigned)
 - Exact files added/modified
-- Summary of changes (or each blocking item fixed)
+- Summary of changes (or each `BLOCKING` finding tag fixed, e.g., `C4-1`)
 - Exact verification commands run (`Scoped Check` or full local checks) and their pass/fail status
 - Any blockers, ambiguities, or cross-file dependencies requiring orchestrator action or model escalation

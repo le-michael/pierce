@@ -34,23 +34,35 @@ Read `AGENTS.md` *(if present)* first and inspect all relevant changed/untracked
    - **Shared helpers for mechanism, not meaning:** Duplicated setup mechanism across test files, or a private helper re-creating an existing shared helper/fixture/fake → `FAIL` (fix: reuse or extract into the shared test-helper location with defaults + explicit overrides). Helpers that hide the action under test or the key assertion (over-DRY) → `FAIL`.
 
 ```markdown
-| # | Check | Status | Evidence / Notes |
-|---|---|---|---|
-| 1 | Scope Discipline & PR Reviewability | PASS / FAIL / N/A | <Concrete file:line or brief rationale> |
-| 2 | God-File vs. Anti-Over-Abstraction | PASS / FAIL / N/A | <Concrete file:line or brief rationale> |
-| 3 | Repo Style (`AGENTS.md`) & Clarity | PASS / FAIL / N/A | <Concrete file:line or brief rationale> |
-| 4 | Ambiguous Function/Method Naming Rule | PASS / FAIL / N/A | <Concrete file:line or brief rationale> |
-| 5 | Human Docs, Invariants & Living Docs | PASS / FAIL / N/A | <Concrete file:line or brief rationale> |
-| 6 | Test Readability (DAMP) & Shared Test Helpers | PASS / FAIL / N/A | <Concrete file:line or brief rationale> |
+| # | Check | Status | Checked | Findings |
+|---|---|---|---|---|
+| 1 | Scope Discipline & PR Reviewability | PASS / FAIL / N/A | <what you inspected> | <tags or —> |
+| 2 | God-File vs. Anti-Over-Abstraction | PASS / FAIL / N/A | <what you inspected> | <tags or —> |
+| 3 | Repo Style (`AGENTS.md`) & Clarity | PASS / FAIL / N/A | <what you inspected> | <tags or —> |
+| 4 | Ambiguous Function/Method Naming Rule | PASS / FAIL / N/A | <what you inspected> | <tags or —> |
+| 5 | Human Docs, Invariants & Living Docs | PASS / FAIL / N/A | <what you inspected> | <tags or —> |
+| 6 | Test Readability (DAMP) & Shared Test Helpers | PASS / FAIL / N/A | <what you inspected> | <tags or —> |
+```
+
+**Scorecard columns:** `Status` is `PASS` / `FAIL` / `N/A`. `Checked` briefly states what you inspected for that row (files/hunks and counts, e.g. `6 test files, 14 cases`), or the 1-line `N/A` justification, and never issue details. `Findings` lists the row's finding tags (e.g., `Q4-1, Q4-2`) or `—`. Never put code or `|` characters in table cells.
+
+**Tagged findings:** After the Scorecard, emit every finding (`BLOCKING` and `SUGGESTION`) as its own block tagged `Q<row>-<n>`:
+
+```markdown
+### Q4-1 · BLOCKING · Row 4
+- **Where:** `path/to/file:line`
+- **Problem:** <what is wrong>
+- **Why it matters:** <impact>
+- **Fix:** <concrete expected change>
 ```
 
 ## Grading Rules (Strict)
 
-- **Bidirectional Scorecard ↔ Findings Rule:**
-  - Every `FAIL` row MUST map to at least one concrete **`BLOCKING`** finding (exact `file:line`, why it blocks, and concrete improvement).
-  - Keep minor polish in **`SUGGESTION`** while marking the row `PASS` (e.g., `PASS — minor nit below`).
-  - Use `N/A` only when a dimension genuinely does not apply (with a 1-line justification).
-- **Round 2+ ("No Moving Goalposts"):** Carry forward untouched passing rows as **`PASS (unchanged)`** and keep untouched `N/A` rows as **`N/A`** (never mislabel an untouched `N/A` row as `PASS (unchanged)`). Explicitly re-evaluate every prior `FAIL` row and inspect revised hunks for regressions.
+- **Bidirectional Scorecard ↔ Findings Rule (checked via tags):**
+  - Every `FAIL` row lists at least one `BLOCKING` tag in `Findings`, and every `BLOCKING` finding's row is `FAIL`.
+  - `SUGGESTION` findings are tagged too and may sit on `PASS` rows.
+  - Use `N/A` only when a dimension genuinely does not apply (with a 1-line justification in `Checked`).
+- **Round 2+ ("No Moving Goalposts"):** Keep tags stable across rounds (never renumber; new findings take the next unused number). Open with a `Prior Findings:` line marking every prior `BLOCKING` tag `RESOLVED` or `OPEN` (e.g., `Q4-1: RESOLVED, Q5-1: OPEN`). Carry forward untouched passing rows as **`PASS (unchanged)`** and keep untouched `N/A` rows as **`N/A`** (never mislabel an untouched `N/A` row as `PASS (unchanged)`). Explicitly re-evaluate every prior `FAIL` row and inspect revised hunks for regressions.
 - Classify **every** finding strictly as either:
   - **`BLOCKING`** — Clear scope creep / unrequested feature, genuine god file or tangled control flow harming reviewability, egregious over-abstraction obscuring simple logic, lazy design shortcuts (bolted-on Band-Aid workarounds instead of root-cause fixes, copy-pasted duplication where a clean shared helper is warranted, or avoided straightforward cleanup/refactoring leaving code brittle or half-finished), clear `AGENTS.md` / style-guide violation materially reducing readability, newly added/modified ambiguous function/method definition (`normalize`, `calculate`, `compute`, etc.) missing a non-tautological explanatory comment, actively misleading/stale documentation, missing critical invariant/lifecycle docs or confusing exported struct/field docs likely to cause misuse, missing required living doc updates, heavy comment clutter / commented-out dead code, grossly dense or unreadable tests (logic in tests, hidden cause and effect), duplicated or re-created test helpers instead of shared ones, or over-DRY helpers hiding the action/assertion under test.
   - **`SUGGESTION`** — Minor simplification or structural polish, optional rename polish on an already-commented ambiguous name, subjective naming tweaks, optional usage examples for straightforward APIs, minor test naming/readability polish, or harmless stylistic preferences.
