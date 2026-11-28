@@ -9,7 +9,7 @@ flowchart LR
     Task(["Task"]) --> Plan["Plan"]
     Plan --> PlanReview{"Plan Review"}
     PlanReview -- "Changes needed" --> Plan
-    PlanReview -- "LGTM" --> Approve{"Your Approval"}
+    PlanReview -- "LGTM" --> Approve{"Your Approval (optional)"}
     Approve -- "Changes" --> Plan
     Approve -- "Approved" --> Implement["Implement"]
     Implement --> Verify{"Verify"}
@@ -21,7 +21,7 @@ flowchart LR
 
 1. **Plan:** Reads the repo and turns the task into a concrete, scoped plan. Asks you questions when requirements are ambiguous.
 2. **Plan Review:** A senior-level reviewer checks the plan for gaps, risks, and over-engineering. Skipped for small, low-risk changes.
-3. **Your Approval:** You sign off on the plan before any code is written.
+3. **Your Approval:** You sign off on the plan before any code is written. This step is optional: ask Pierce to run autonomously and it skips approval. Trivial changes skip it automatically.
 4. **Implement:** Writes the code, tests, and doc updates, running independent pieces in parallel.
 5. **Verify:** Independently runs the repo's formatters, linters, build, and tests.
 6. **Code Review:** Reviewers check correctness, security, test quality, readability, and scope.
@@ -34,7 +34,7 @@ Each loop has a retry limit and escalates to a stronger model when it gets stuck
 - **Grounded in your repo:** Follows `AGENTS.md`, existing patterns, and the CI commands you already use.
 - **Pragmatic, never lazy:** Prefers the simplest complete solution, with no over-engineering and no half-measures.
 - **Readable, behavioural tests:** Tests go through public APIs, follow DAMP over DRY, and reuse shared test helpers.
-- **You stay in control:** Asks before guessing, and pauses for your approval before writing code.
+- **You stay in control:** Asks before guessing, and pauses for your approval before writing code unless you opt into autonomous mode.
 
 ## Agents
 
