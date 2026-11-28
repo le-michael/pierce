@@ -3,7 +3,7 @@
   "displayName": "Pierce",
   "version": "2.1.0",
   "repository": "https://github.com/le-michael/pierce",
-  "description": "Generic multi-agent incremental PR orchestrator with requirements and implementation planning (with Grill-Me clarification), unified Staff-level plan review and user plan approval, fast parallel wave implementation, independent PASS-criteria verification, and adaptive 2-specialist PR review.",
+  "description": "Generic, language-agnostic agentic dev loop that takes a task from idea to pull request: plan, review the plan, implement, verify, review the code, and open the PR, looping back whenever a step finds problems.",
   "suggestedPrompts": [
     "Break this architecture plan into a stack of small PRs with PASS criteria and start PR 1",
     "Implement the next incremental PR from our plan through planning, verification, and PR review",
