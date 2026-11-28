@@ -5,18 +5,29 @@
 ## How It Works
 
 ```mermaid
-flowchart LR
-    Task(["Task"]) --> Plan["Plan"]
-    Plan --> PlanReview{"Plan Review"}
-    PlanReview -- "Changes needed" --> Plan
-    PlanReview -- "LGTM" --> Approve{"Your Approval (optional)"}
-    Approve -- "Changes" --> Plan
-    Approve -- "Approved" --> Implement["Implement"]
-    Implement --> Verify{"Verify"}
-    Verify -- "Fail" --> Implement
-    Verify -- "Pass" --> Review{"Code Review"}
-    Review -- "Changes needed" --> Implement
-    Review -- "LGTM" --> PR(["Open PR"])
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "ui-sans-serif, system-ui, sans-serif", "fontSize": "14px", "lineColor": "#8b949e", "edgeLabelBackground": "#f6f8fa"}, "flowchart": {"curve": "basis", "nodeSpacing": 50, "rankSpacing": 35}}}%%
+flowchart TD
+    Task(["Task"]) --> Plan("Plan")
+    Plan --> PlanReview("Plan Review")
+    PlanReview --> Approve("Your Approval (optional)")
+    Approve --> Implement("Implement")
+    Implement --> Verify("Verify")
+    Verify --> Review("Code Review")
+    Review --> PR(["Open PR"])
+
+    PlanReview -. "changes" .-> Plan
+    Approve -. "changes" .-> Plan
+    Verify -. "fail" .-> Implement
+    Review -. "changes" .-> Implement
+
+    classDef endpoint fill:#ede9fe,stroke:#8b5cf6,color:#4c1d95,stroke-width:2px
+    classDef plan fill:#dbeafe,stroke:#3b82f6,color:#1e3a8a
+    classDef build fill:#dcfce7,stroke:#22c55e,color:#14532d
+    classDef check fill:#fef3c7,stroke:#f59e0b,color:#78350f
+    class Task,PR endpoint
+    class Plan,Approve plan
+    class Implement build
+    class PlanReview,Verify,Review check
 ```
 
 1. **Plan:** Reads the repo and turns the task into a concrete, scoped plan. Asks you questions when requirements are ambiguous.
