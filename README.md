@@ -1,36 +1,53 @@
 # Pierce
 
-**Pierce** is a generic, language-agnostic Antigravity agent (`agy --agent pierce`) for orchestrating a full end-to-end software development flow—from requirements discovery and planning through risk-gated unified Staff-level plan review, implementation, independent verification, adaptive 2-specialist PR review, and pull request delivery.
+**Pierce** is a generic, language-agnostic agentic dev loop for Antigravity. It takes a task from idea to pull request: plan, review the plan, implement, verify, review the code, and open the PR, looping back whenever a step finds problems.
 
-## Development Flow
+## How It Works
 
 ```mermaid
-flowchart TD
-    Start(["Task / Feature"]) --> Plan["1. Plan & Clarify (Grill-Me)"]
-    Plan --> PlanCheck{"2. Risk-Gated Plan Review"}
-    PlanCheck -- "High-risk / multi-PR" --> PlanReview["pierce-plan-reviewer (unified Staff, inherit, up to 5)"]
-    PlanReview -- "BLOCKING" --> Plan
-    PlanReview -- "LGTM" --> Approve{"3. User Plan Approval"}
-    PlanCheck -- "Small low-risk (skip review)" --> Approve
-    PlanCheck -- "Trivial (skip review & approval)" --> Implement
+flowchart LR
+    Task(["Task"]) --> Plan["Plan"]
+    Plan --> PlanReview{"Plan Review"}
+    PlanReview -- "Changes needed" --> Plan
+    PlanReview -- "LGTM" --> Approve{"Your Approval"}
     Approve -- "Changes" --> Plan
-    Approve -- "Approved" --> Implement["4. Implement on Feature Branch (Fast Waves on flash / flash_lite, Escalating to inherit / pro on Blockers)"]
-    Implement --> Verify{"5. Independent Verification (pro, up to 3)"}
-    Verify -- "FAIL" --> Implement
-    Verify -- "PASS" --> PRReview["6. PR Review Loop (Solo or 2 specialists: inherit + pro, up to 5)"]
-    PRReview -- "BLOCKING" --> Implement
-    PRReview -- "LGTM" --> PR(["7. Open PR & Notify User"])
+    Approve -- "Approved" --> Implement["Implement"]
+    Implement --> Verify{"Verify"}
+    Verify -- "Fail" --> Implement
+    Verify -- "Pass" --> Review{"Code Review"}
+    Review -- "Changes needed" --> Implement
+    Review -- "LGTM" --> PR(["Open PR"])
 ```
 
-## High-Level Flow
+1. **Plan:** Reads the repo and turns the task into a concrete, scoped plan. Asks you questions when requirements are ambiguous.
+2. **Plan Review:** A senior-level reviewer checks the plan for gaps, risks, and over-engineering. Skipped for small, low-risk changes.
+3. **Your Approval:** You sign off on the plan before any code is written.
+4. **Implement:** Writes the code, tests, and doc updates, running independent pieces in parallel.
+5. **Verify:** Independently runs the repo's formatters, linters, build, and tests.
+6. **Code Review:** Reviewers check correctness, security, test quality, readability, and scope.
+7. **Open PR:** Pushes the branch, opens the PR, and reports back to you.
 
-1. **Plan & Clarify (`pierce-planner`)** — Runs on a high-thinking model (`inherit`) to inspect the repository (`AGENTS.md`, existing code, tests) and partition multi-file implementation plans into disjoint **Execution Waves** for parallel implementation. Pauses in **Grill-Me** mode whenever material product or design ambiguities need user clarification, and outputs the plan via an out-of-repo plan-path handoff.
-2. **Plan Reviewer (`pierce-plan-reviewer`)** — A single unified Staff-level Plan Reviewer (`Model: 'inherit'`) executing a 5-step semi-deterministic **Scorecard** covering requirements, codebase grounding/concurrency/security, simplicity, behavioural test matrix & shared test helpers, and living docs. Risk-gated (default ON for multi-PR stacks, architectural/API/schema changes, or large multi-file PRs; skipped with a 1-line rationale for small, low-risk single-PRs). Iterates with `pierce-planner` up to **5** review-revision cycles until `LGTM`.
-3. **User Plan Approval (`pierce`)** — Publishes the approved plan as a reviewable artifact and pauses for your sign-off before any code is written. Small, low-risk single-PRs that skip Plan Review **still pause at Step 3 for User Plan Approval**, while only genuinely trivial, mechanical changes skip both Plan Review and User Plan Approval (with a 1-line rationale, unless approval on every plan is requested).
-4. **Implement (`pierce-implementer`)** — Executes fast-first parallel wave implementation across disjoint `Owned Files` starting on `Model: 'flash'` (**Gemini Hydrogen** preferred for the `'flash'` tier) or `'flash_lite'` for mechanical slices, followed by a sequential Final Integration Pass (and auto-escalating stalled or substantive failures to a fresh high-thinking `'inherit'`/`'pro'` worker).
-5. **Independent Verification (`pierce-verifier`)** — Runs first on `Model: 'pro'` before PR review (strictly read-only on source code); executes every Global and PR-specific PASS criterion command (formatting, linting, build, tests). Any `FAIL` routes fixes to a high-thinking (`inherit`/`pro`) Single-Stream implementer (up to **3** verification-fix cycles) while `pierce-verifier` stays pinned on `Model: 'pro'` until `PASS`.
-6. **PR Review Loop (`pierce-review-lead`)** — Always runs on `Model: 'inherit'` after verification passes, using semi-deterministic **Scorecards** and adaptive 2-tier triage: expanded `Solo` for small, low-risk diffs (including small localized code/prompt/test edits with zero concurrency/security/persistence/contract risk) or `Panel (2/2)` spawning `pierce-review-correctness` (`Model: 'inherit'` — correctness, security & behavioural testing) and `pierce-review-quality` (`Model: 'pro'` — scope, readability, docs & DAMP test readability), plus Round 2+ `Focused Re-Review (1/2: <specialist>)`. Substantive Round 1 `BLOCKING` defects or Round 2+ stalls escalate fixes to a fresh high-thinking (`inherit`/`pro`) Single-Stream implementer; every file-modifying review-fix edit must re-pass `pierce-verifier` (`pro`, up to 3 verification-fix cycles), iterating up to **5** review-fix cycles until `LGTM`.
-7. **Open PR & Notify (`pierce`)** — Pushes the feature branch, opens the PR following repo conventions (`Summary` + `Changes`), reports PASS results, `Review Mode`, and `Impl Tier`, and notifies you before advancing to the next PR.
+Each loop has a retry limit and escalates to a stronger model when it gets stuck.
+
+## Principles
+
+- **Grounded in your repo:** Follows `AGENTS.md`, existing patterns, and the CI commands you already use.
+- **Pragmatic, never lazy:** Prefers the simplest complete solution, with no over-engineering and no half-measures.
+- **Readable, behavioural tests:** Tests go through public APIs, follow DAMP over DRY, and reuse shared test helpers.
+- **You stay in control:** Asks before guessing, and pauses for your approval before writing code.
+
+## Agents
+
+| Agent | Role |
+|---|---|
+| `pierce` | Orchestrates the loop |
+| `pierce-planner` | Plans and clarifies requirements |
+| `pierce-plan-reviewer` | Reviews plans |
+| `pierce-implementer` | Writes code and tests |
+| `pierce-verifier` | Runs checks and tests |
+| `pierce-review-lead` | Leads code review |
+| `pierce-review-correctness` | Reviews correctness, security, and test behaviour |
+| `pierce-review-quality` | Reviews scope, readability, docs, and test readability |
 
 ## Usage
 
