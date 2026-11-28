@@ -30,7 +30,7 @@ Execute steps `1` through `5` sequentially against the plan and repository, and 
 | 1 | Requirements Fidelity, Scope & Grill-Me Ambiguity Audit | PASS / FAIL / N/A | <Plan section, repo file:line, or brief rationale> |
 | 2 | Codebase Grounding, Contracts, Concurrency/Security & Wave Safety | PASS / FAIL / N/A | <Repo file:line, contract/wave check, or brief rationale> |
 | 3 | Simplicity, File-Plan Hygiene & Parallel Pragmatism | PASS / FAIL / N/A | <File-plan / wave / model-tier rationale> |
-| 4 | Test Matrix Coverage, Determinism & Executable PASS Criteria | PASS / FAIL / N/A | <Test files/cases & verified PASS commands> |
+| 4 | Behavioural Test Matrix, Shared Helpers, Determinism & PASS Criteria | PASS / FAIL / N/A | <Behaviours, helper reuse & verified PASS commands> |
 | 5 | Living Docs, Non-Obvious Invariants & Human-First GFM/Mermaid Readability | PASS / FAIL / N/A | <Doc targets, invariants & formatting audit> |
 ```
 
@@ -54,8 +54,11 @@ Execute steps `1` through `5` sequentially against the plan and repository, and 
    - Audit `[NEW]` and `[MODIFY]` files against `AGENTS.md` *(if present)* module boundaries to prevent both planned god files and gratuitous micro-file fragmentation.
    - Reject artificial wave or file splitting on small, single-file, or tightly coupled PRs (which must stay 1 sequential workstream), and audit upfront `'inherit'`/`'pro'` `Starting Model` overrides so routine workstreams start on `flash` / `flash_lite`.
 
-4. **Test Matrix Coverage, Determinism & Executable PASS Criteria:**
-   - Verify planned tests cover core happy paths AND high-risk failure, boundary, error-handling, and concurrency/race scenarios, asserting observable behavior rather than mirroring implementation trivia.
+4. **Behavioural Test Matrix, Shared Helpers, Determinism & Executable PASS Criteria** *(Google SWE-book Ch.12/13)*:
+   - Verify planned tests cover core happy paths AND high-risk failure, boundary, error-handling, and concurrency/race scenarios.
+   - Verify every matrix row is a **behaviour** (Given/When/Then) exercised through a **public entry point**; rows naming private methods, internal call sequences, or implementation steps → `FAIL`.
+   - Verify test-double choices prefer real objects, then fakes, then mocks, with mocks justified and never used for types the repo doesn't own.
+   - Verify existing shared test helpers/fixtures/fakes were found and reused, and new reusable helpers are planned as shared `[NEW]`/`[MODIFY]` files sequenced in `Wave 1` (or locked in Section 3). A plan leaving parallel workstreams to each invent private helper copies → `FAIL`.
    - Verify test determinism (no flaky wall-clock sleeps or leaked temp files, ports, or background tasks) and adherence to `AGENTS.md` *(if present)* testing rules.
    - Verify every Global and PR-specific PASS criterion maps to real, runnable formatter, linter, build, test, and runtime commands confirmed in the codebase/CI (never vague hand-waving).
 
