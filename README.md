@@ -5,7 +5,7 @@
 ## How It Works
 
 ```mermaid
-%%{init: {"theme": "base", "themeVariables": {"fontFamily": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace", "fontSize": "13px", "lineColor": "#8b949e", "edgeLabelBackground": "#ffffff"}, "themeCSS": ".node rect { filter: drop-shadow(5px 5px 0 #000); } .edgeLabel { font-weight: bold; }", "flowchart": {"curve": "linear", "nodeSpacing": 50, "rankSpacing": 40}}}%%
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace", "fontSize": "13px", "lineColor": "#8c959f", "edgeLabelBackground": "#eaeef2"}, "themeCSS": ".node rect { filter: drop-shadow(5px 5px 0 #8c959f); } .edgeLabel { font-weight: bold; color: #3d444d; line-height: 1.8; }", "flowchart": {"curve": "linear", "nodeSpacing": 50, "rankSpacing": 40}}}%%
 flowchart TD
     Task["TASK<br/>(you)"] --> Plan["PLAN<br/>(pierce-planner)"]
     Plan --> PlanReview["PLAN REVIEW<br/>(pierce-plan-reviewer)"]
@@ -15,13 +15,13 @@ flowchart TD
     Verify --> Review["CODE REVIEW<br/>(pierce-review-lead)"]
     Review --> PR["OPEN PR<br/>(pierce)"]
 
-    PlanReview -. "changes requested" .-> Plan
-    Approve -. "changes requested" .-> Plan
-    Verify -. "checks failed" .-> Implement
-    Review -. "changes requested" .-> Implement
+    PlanReview -. "#nbsp;#nbsp;changes requested#nbsp;#nbsp;" .-> Plan
+    Approve -. "#nbsp;#nbsp;changes requested#nbsp;#nbsp;" .-> Plan
+    Verify -. "#nbsp;#nbsp;checks failed#nbsp;#nbsp;" .-> Implement
+    Review -. "#nbsp;#nbsp;changes requested#nbsp;#nbsp;" .-> Implement
 
-    classDef step fill:#ffffff,stroke:#000000,stroke-width:2px,color:#000000,font-weight:bold
-    classDef endpoint fill:#000000,stroke:#000000,stroke-width:2px,color:#ffffff,font-weight:bold
+    classDef step fill:#ffffff,stroke:#3d444d,stroke-width:2px,color:#3d444d,font-weight:bold
+    classDef endpoint fill:#3d444d,stroke:#3d444d,stroke-width:2px,color:#ffffff,font-weight:bold
     class Plan,PlanReview,Approve,Implement,Verify,Review step
     class Task,PR endpoint
 ```
