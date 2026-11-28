@@ -5,29 +5,25 @@
 ## How It Works
 
 ```mermaid
-%%{init: {"theme": "base", "themeVariables": {"fontFamily": "ui-sans-serif, system-ui, sans-serif", "fontSize": "14px", "lineColor": "#8b949e", "edgeLabelBackground": "#f6f8fa"}, "flowchart": {"curve": "basis", "nodeSpacing": 50, "rankSpacing": 35}}}%%
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace", "fontSize": "13px", "lineColor": "#8b949e", "edgeLabelBackground": "#ffffff"}, "themeCSS": ".node rect { filter: drop-shadow(5px 5px 0 #000); } .edgeLabel { font-weight: bold; }", "flowchart": {"curve": "linear", "nodeSpacing": 50, "rankSpacing": 40}}}%%
 flowchart TD
-    Task(["Task"]) --> Plan("Plan")
-    Plan --> PlanReview("Plan Review")
-    PlanReview --> Approve("Your Approval (optional)")
-    Approve --> Implement("Implement")
-    Implement --> Verify("Verify")
-    Verify --> Review("Code Review")
-    Review --> PR(["Open PR"])
+    Task["TASK<br/>(you)"] --> Plan["PLAN<br/>(pierce-planner)"]
+    Plan --> PlanReview["PLAN REVIEW<br/>(pierce-plan-reviewer)"]
+    PlanReview --> Approve["APPROVAL — OPTIONAL<br/>(you)"]
+    Approve --> Implement["IMPLEMENT<br/>(pierce-implementer)"]
+    Implement --> Verify["VERIFY<br/>(pierce-verifier)"]
+    Verify --> Review["CODE REVIEW<br/>(pierce-review-lead)"]
+    Review --> PR["OPEN PR<br/>(pierce)"]
 
-    PlanReview -. "changes" .-> Plan
-    Approve -. "changes" .-> Plan
-    Verify -. "fail" .-> Implement
-    Review -. "changes" .-> Implement
+    PlanReview -. "changes requested" .-> Plan
+    Approve -. "changes requested" .-> Plan
+    Verify -. "checks failed" .-> Implement
+    Review -. "changes requested" .-> Implement
 
-    classDef endpoint fill:#ede9fe,stroke:#8b5cf6,color:#4c1d95,stroke-width:2px
-    classDef plan fill:#dbeafe,stroke:#3b82f6,color:#1e3a8a
-    classDef build fill:#dcfce7,stroke:#22c55e,color:#14532d
-    classDef check fill:#fef3c7,stroke:#f59e0b,color:#78350f
+    classDef step fill:#ffffff,stroke:#000000,stroke-width:2px,color:#000000,font-weight:bold
+    classDef endpoint fill:#000000,stroke:#000000,stroke-width:2px,color:#ffffff,font-weight:bold
+    class Plan,PlanReview,Approve,Implement,Verify,Review step
     class Task,PR endpoint
-    class Plan,Approve plan
-    class Implement build
-    class PlanReview,Verify,Review check
 ```
 
 1. **Plan:** Reads the repo and turns the task into a concrete, scoped plan. Asks you questions when requirements are ambiguous.
