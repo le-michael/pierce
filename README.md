@@ -2,9 +2,6 @@
 
 **Pierce** is a generic, language-agnostic agentic dev loop for AI coding agents. It takes a task from idea to pull request: plan, review the plan, implement, verify, review the code, and open the PR, looping back whenever a step finds problems.
 
-> [!NOTE]
-> Pierce is designed to work with any agent CLI that supports custom agents and subagents. It is currently tested with Antigravity.
-
 ## How It Works
 
 ```mermaid
