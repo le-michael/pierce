@@ -1,6 +1,9 @@
 # Pierce
 
-**Pierce** is a generic, language-agnostic agentic dev loop for Antigravity. It takes a task from idea to pull request: plan, review the plan, implement, verify, review the code, and open the PR, looping back whenever a step finds problems.
+**Pierce** is a generic, language-agnostic agentic dev loop for AI coding agents. It takes a task from idea to pull request: plan, review the plan, implement, verify, review the code, and open the PR, looping back whenever a step finds problems.
+
+> [!NOTE]
+> Pierce is designed to work with any agent CLI that supports custom agents and subagents. It is currently tested with Antigravity.
 
 ## How It Works
 
@@ -56,13 +59,25 @@ Each loop has a retry limit and escalates to a stronger model when it gets stuck
 | `pierce-review-correctness` | Reviews correctness, security, and test behaviour |
 | `pierce-review-quality` | Reviews scope, readability, docs, and test readability |
 
+## Installation
+
+Ask your agent to install it:
+
+```text
+Install the Pierce plugin from https://github.com/le-michael/pierce
+```
+
 ## Usage
+
+Start a session with the `pierce` agent and describe your task.
+
+**Antigravity:**
 
 ```bash
 agy --agent pierce
 ```
 
-Or switch to **pierce** inside an active Antigravity CLI session via `/agents`.
+Or switch to **pierce** inside an active session via `/agents`.
 
 ## License
 
