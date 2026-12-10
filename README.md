@@ -29,7 +29,7 @@ flowchart TD
 1. **Plan:** Reads the repo and turns the task into a concrete, scoped plan. Asks you questions when requirements are ambiguous.
 2. **Plan Review:** A senior-level reviewer checks the plan for gaps, risks, and over-engineering. Skipped for small, low-risk changes.
 3. **Your Approval:** You sign off on the plan before any code is written. This step is optional: ask Pierce to run autonomously and it skips approval. Trivial changes skip it automatically.
-4. **Implement:** Writes the code, tests, and doc updates, running independent pieces in parallel.
+4. **Implement:** Writes the code, tests, and doc updates, running independent pieces in parallel. For multi-wave/multi-stream PRs or when opted in, a bounded **Simplify & Dedupe** pass (`pierce-review-lead`) trims diff-introduced duplication, tightens control flow, and minimizes unnecessary diff churn for reviewability before verification.
 5. **Verify:** Independently runs the repo's formatters, linters, build, and tests.
 6. **Code Review:** Reviewers check correctness, security, test quality, readability, and scope.
 7. **Open PR:** Pushes the branch, opens the PR, and reports back to you.
@@ -52,7 +52,7 @@ Each loop has a retry limit and escalates to a stronger model when it gets stuck
 | `pierce-plan-reviewer` | Reviews plans |
 | `pierce-implementer` | Writes code and tests |
 | `pierce-verifier` | Runs checks and tests |
-| `pierce-review-lead` | Leads code review |
+| `pierce-review-lead` | Leads code review and Simplify & Dedupe diff-reviewability audits |
 | `pierce-review-correctness` | Reviews correctness, security, and test behaviour |
 | `pierce-review-quality` | Reviews scope, readability, docs, and test readability |
 
@@ -66,7 +66,7 @@ Install the Pierce plugin from https://github.com/le-michael/pierce
 
 ## Usage
 
-Start a session with the `pierce` agent and describe your task.
+Start a session with the `pierce` agent and describe your task. You can also invoke **Simplify & Dedupe** standalone on any existing branch, commit range, or PR stack to tighten logic, remove duplication, and minimize unnecessary diff churn before review.
 
 **Antigravity:**
 
