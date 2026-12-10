@@ -33,6 +33,7 @@ flowchart TD
 5. **Verify:** Independently runs the repo's formatters, linters, build, and tests.
 6. **Code Review:** Reviewers check correctness, security, test quality, readability, and scope.
 7. **Open PR:** Pushes the branch, opens the PR, and reports back to you.
+8. **End-of-Stack Simplify & Dedupe (multi-PR stacks):** After the final PR of a multi-PR stack opens, runs a cumulative **Simplify & Dedupe** sweep (`pierce-review-lead`) to trim cross-PR duplication, tighten control flow, and minimize unnecessary diff churn—cutting a final `refactor:` cleanup PR only when actionable wins are found.
 
 Each loop has a retry limit and escalates to a stronger model when it gets stuck.
 
@@ -52,7 +53,7 @@ Each loop has a retry limit and escalates to a stronger model when it gets stuck
 | `pierce-plan-reviewer` | Reviews plans |
 | `pierce-implementer` | Writes code and tests |
 | `pierce-verifier` | Runs checks and tests |
-| `pierce-review-lead` | Leads code review |
+| `pierce-review-lead` | Leads code review and Simplify & Dedupe diff-reviewability audits |
 | `pierce-review-correctness` | Reviews correctness, security, and test behaviour |
 | `pierce-review-quality` | Reviews scope, readability, docs, and test readability |
 
@@ -66,7 +67,7 @@ Install the Pierce plugin from https://github.com/le-michael/pierce
 
 ## Usage
 
-Start a session with the `pierce` agent and describe your task.
+Start a session with the `pierce` agent and describe your task. You can also invoke **Simplify & Dedupe** standalone on any existing branch, commit range, or PR stack to tighten logic, remove duplication, and minimize unnecessary diff churn before review.
 
 **Antigravity:**
 
